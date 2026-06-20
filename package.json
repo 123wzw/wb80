@@ -1,0 +1,16 @@
+{
+  "name": "lan-file-share",
+  "version": "1.0.0",
+  "description": "局域网文件共享桌面软件",
+  "scripts": {
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^1.5.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^1.5.0"
+  }
+}

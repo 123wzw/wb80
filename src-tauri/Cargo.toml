@@ -1,0 +1,41 @@
+[package]
+name = "lan-file-share"
+version = "1.0.0"
+description = "局域网文件共享桌面软件"
+authors = ["you"]
+edition = "2021"
+
+[[bin]]
+name = "lan-file-share"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.5", features = ["dialog-all", "shell-open", "window-all"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rusqlite = { version = "0.31", features = ["bundled", "chrono", "serde_json"] }
+sha2 = "0.10"
+walkdir = "2.4"
+axum = "0.6"
+tokio = { version = "1.35", features = ["full"] }
+tower-http = { version = "0.4", features = ["fs", "cors"] }
+http = "0.2"
+mime_guess = "2.0"
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1.0"
+thiserror = "1.0"
+futures-util = "0.3"
+percent-encoding = "2.3"
+rayon = "1.10"
+crossbeam-channel = "0.5"
+num_cpus = "1.16"
+reqwest = { version = "0.11", features = ["stream", "json", "multipart"] }
+tokio-stream = "0.1"
+tokio-util = { version = "0.7", features = ["io", "codec"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

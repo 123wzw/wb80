@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>局域网文件共享</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">📁 局域网文件共享</h1>
+                <p class="subtitle">在局域网内轻松共享和下载文件</p>
+            </div>
+        </header>
+
+        <main class="main">
+            <section class="card">
+                <div class="card-header">
+                    <h2>⚙️ 共享设置</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="sharedDir">共享目录</label>
+                        <div class="input-group">
+                            <input type="text" id="sharedDir" readonly placeholder="请选择要共享的文件夹">
+                            <button class="btn btn-secondary" onclick="selectDirectory()">📂 选择目录</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="serverPort">服务端口</label>
+                            <input type="number" id="serverPort" value="8080" min="1024" max="65535">
+                        </div>
+                        <div class="form-group">
+                            <label for="localIp">本机 IP</label>
+                            <input type="text" id="localIp" readonly placeholder="检测中...">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>🔍 文件扫描</h2>
+                </div>
+                <div class="card-body">
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="scanBtn" onclick="scanFiles()">
+                            🔄 扫描文件
+                        </button>
+                        <button class="btn btn-danger" onclick="clearIndex()">
+                            🗑️ 清空索引
+                        </button>
+                        <span class="file-count" id="fileCount">共 0 个文件</span>
+                    </div>
+                    
+                    <div id="scanProgress" class="progress hidden">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <span class="progress-text">正在扫描...</span>
+                    </div>
+                    
+                    <div id="scanResult" class="scan-result hidden"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>🌐 文件服务器</h2>
+                </div>
+                <div class="card-body">
+                    <div class="server-status" id="serverStatus">
+                        <div class="status-indicator status-offline" id="statusIndicator"></div>
+                        <span class="status-text" id="statusText">服务器未启动</span>
+                    </div>
+                    
+                    <div class="action-row">
+                        <button class="btn btn-success" id="startServerBtn" onclick="startServer()">
+                            ▶️ 启动服务器
+                        </button>
+                        <button class="btn btn-danger hidden" id="stopServerBtn" onclick="stopServer()">
+                            ⏹️ 停止服务器
+                        </button>
+                        <button class="btn btn-secondary hidden" id="openBrowserBtn" onclick="openInBrowser()">
+                            🌐 在浏览器中打开
+                        </button>
+                    </div>
+                    
+                    <div class="server-info hidden" id="serverInfo">
+                        <p class="info-text">
+                            局域网访问地址: 
+                            <code class="access-url" id="accessUrl"></code>
+                        </p>
+                        <p class="info-hint">其他用户在浏览器中输入以上地址即可访问和下载文件</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>📥 文件接收器</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="receiveDir">接收目录</label>
+                        <div class="input-group">
+                            <input type="text" id="receiveDir" readonly placeholder="选择接收文件的目录">
+                            <button class="btn btn-secondary" onclick="selectReceiveDirectory()">📂 选择目录</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receivePort">接收端口</label>
+                            <input type="number" id="receivePort" value="8081" min="1024" max="65535">
+                        </div>
+                        <div class="form-group">
+                            <label>接收器状态</label>
+                            <div class="server-status">
+                                <div class="status-indicator status-offline" id="receiverIndicator"></div>
+                                <span class="status-text" id="receiverStatusText">未启动</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-row">
+                        <button class="btn btn-success" id="startReceiverBtn" onclick="startReceiver()">
+                            ▶️ 启动接收器
+                        </button>
+                        <button class="btn btn-danger hidden" id="stopReceiverBtn" onclick="stopReceiver()">
+                            ⏹️ 停止接收器
+                        </button>
+                    </div>
+                    
+                    <div class="transfer-progress hidden" id="receiveProgress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="receiveProgressFill"></div>
+                        </div>
+                        <span class="progress-text" id="receiveProgressText">等待接收...</span>
+                    </div>
+                    
+                    <p class="info-hint">启动后，其他安装本软件的电脑可以直接向你推送文件</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>📤 发送文件到其他电脑</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="targetHost">目标电脑地址</label>
+                        <div class="input-group">
+                            <input type="text" id="targetHost" placeholder="例如: 192.168.1.100">
+                            <button class="btn btn-secondary" onclick="checkPeerOnline()">🔍 检测</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="targetPort">目标端口</label>
+                            <input type="number" id="targetPort" value="8081" min="1024" max="65535">
+                        </div>
+                        <div class="form-group">
+                            <label>连接状态</label>
+                            <div class="server-status">
+                                <div class="status-indicator status-offline" id="peerIndicator"></div>
+                                <span class="status-text" id="peerStatusText">未知</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sendFilePath">要发送的文件</label>
+                        <div class="input-group">
+                            <input type="text" id="sendFilePath" readonly placeholder="选择要发送的文件">
+                            <button class="btn btn-secondary" onclick="selectSendFile()">📄 选择文件</button>
+                        </div>
+                    </div>
+                    
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="sendFileBtn" onclick="sendFileToPeer()">
+                            🚀 发送文件
+                        </button>
+                    </div>
+                    
+                    <div class="transfer-progress hidden" id="sendProgress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="sendProgressFill"></div>
+                        </div>
+                        <span class="progress-text" id="sendProgressText">准备发送...</span>
+                    </div>
+                    
+                    <p class="info-hint">对方电脑需要先启动文件接收器，才能接收文件</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>🔎 文件搜索</h2>
+                </div>
+                <div class="card-body">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="输入文件名或 SHA-256 哈希值搜索..."
+                            onkeyup="handleSearchKey(event)"
+                        >
+                        <button class="btn btn-primary" onclick="performSearch()">🔍 搜索</button>
+                    </div>
+                    <p class="search-hint">支持按文件名模糊搜索，或输入完整的 SHA-256 哈希值精确匹配</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>📋 文件列表</h2>
+                    <span class="badge" id="listBadge">0</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    <th>文件名</th>
+                                    <th>大小</th>
+                                    <th>类型</th>
+                                    <th>SHA-256</th>
+                                    <th>修改时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fileTableBody">
+                                <tr class="empty-row">
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <span class="empty-icon">📂</span>
+                                            <p>暂无文件，请先扫描目录</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
